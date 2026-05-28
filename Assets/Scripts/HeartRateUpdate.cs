@@ -4,16 +4,27 @@ using UnityEngine;
 public class HeartRateUpdate : MonoBehaviour
 {
     private WebSocketClient webSocketClient;
-    Renderer cubeRenderer;
+    private Renderer cubeRenderer;
 
     void Start()
     {
         webSocketClient = GameObject.FindWithTag("ws")?.GetComponent<WebSocketClient>();
         cubeRenderer = GetComponent<Renderer>();
+
     }
 
     void Update()
     {
-        //TODO: change color of the cube based on HR value
+        if (webSocketClient.LatestHeartRate == 0) return;
+        if (cubeRenderer == null) return;
+
+        var heartRate = webSocketClient.LatestHeartRate;
+
+        if (heartRate <= 0)
+            cubeRenderer.material.color = Color.gray;
+        else if (heartRate < 80)
+            cubeRenderer.material.color = Color.green;
+        else
+            cubeRenderer.material.color = Color.red;
     }
 }

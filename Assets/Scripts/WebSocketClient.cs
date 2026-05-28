@@ -54,7 +54,12 @@ public class WebSocketClient : MonoBehaviour
             try
             {
                 Message msg = JsonConvert.DeserializeObject<Message>(json);
-                //TODO: add your code here to get the heart rate value
+                
+                if (msg?.data?.type == "heartrate2" && msg.data.hr.Length > 0)
+                {
+                    LatestHeartRate = msg.data.hr[0];
+                    OnHeartRateUpdate?.Invoke(LatestHeartRate);
+                }
             }
             catch (Exception e)
             {
