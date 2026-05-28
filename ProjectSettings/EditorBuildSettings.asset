@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/scene2_ws.unity
+    path: Assets/Scenes/scene2_vr.unity
     guid: baf804d3b6d084502ac73eb813cef4f2
   m_configObjects:
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 96e49f356f881465b8ba5f1a739901c4, type: 2}
