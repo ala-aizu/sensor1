@@ -1,7 +1,6 @@
 {
   "dependencies": {
     "com.endel.nativewebsocket": "https://github.com/endel/NativeWebSocket.git#upm",
-    "com.kiwrious.sdk.unity": "file:/Users/alaeddin/DEV/unity/kiwrious-unity-package",
     "com.unity.collab-proxy": "2.8.2",
     "com.unity.feature.development": "1.0.1",
     "com.unity.nuget.newtonsoft-json": "3.2.1",

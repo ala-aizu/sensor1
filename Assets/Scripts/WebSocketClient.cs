@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 
 public class WebSocketClient : MonoBehaviour
 {
-    WebSocket websocket;
+    private WebSocket websocket;
 
     public string serverUrl = "ws://192.168.8.176:8082/heartrate2";
     public string Status = "unknown";
@@ -54,12 +54,7 @@ public class WebSocketClient : MonoBehaviour
             try
             {
                 Message msg = JsonConvert.DeserializeObject<Message>(json);
-
-                if (msg?.data?.type == "heartrate2" && msg.data.hr.Length > 0)
-                {
-                    LatestHeartRate = msg.data.hr[0];
-                    OnHeartRateUpdate?.Invoke(LatestHeartRate);
-                }
+                //TODO: add your code here to get the heart rate value
             }
             catch (Exception e)
             {

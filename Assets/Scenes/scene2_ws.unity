@@ -936,7 +936,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93371cc75505f44fe9e168f16c8f27cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  webSocketClient: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
