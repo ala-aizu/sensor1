@@ -1,17 +1,17 @@
 using UnityEngine;
 using NativeWebSocket;
 using Newtonsoft.Json;
-using System; // or your preferred JSON library
+using System;
+using System.Linq; // or your preferred JSON library
 
 public class WebSocketClient : MonoBehaviour
 {
     WebSocket websocket;
-    public string serverUrl = "ws://192.168.8.139:8082/ALL"; 
+    public string serverUrl = "ws://192.168.8.199:8082/heartrate2?name=SM-L320"; 
 
     public string Status = "unknown";
 
     public Action<int> OnHeartRateUpdate;
-    public Action<int> OnLevelTrigger;
 
     [System.Serializable]
     public class Message
@@ -24,10 +24,11 @@ public class WebSocketClient : MonoBehaviour
     [System.Serializable]
     public class DataMessage
     {
-        // Define properties matching your server's message format
+        public int[] hr;
         public string type;
-        public string timestamp;
-        public DataMessageValues values;
+        public int[] status;
+
+        public string[] timestamp;
     }
 
 
@@ -73,17 +74,11 @@ public class WebSocketClient : MonoBehaviour
             {
                 var message = JsonConvert.DeserializeObject<Message>(messageString);
 
-                if (message.data.type == "HEART_RATE")
+                if (message.data.type == "heartrate2")
                 {
                     this.dataMessage = message.data;
 
-                    OnHeartRateUpdate?.Invoke(message.data.values.HEART_RATE);
-                }
-                else if (message.data.type == "trigger:action")
-                {
-                    var level = message.data.values.Level;
-                    _log("Trigger action received for level: " + level);
-                    OnLevelTrigger?.Invoke(message.data.values.Level);
+                    OnHeartRateUpdate?.Invoke(message.data.hr.FirstOrDefault());
                 }
             }
             catch (JsonException e)
