@@ -1,114 +1,85 @@
+using System;
 using UnityEngine;
 using NativeWebSocket;
 using Newtonsoft.Json;
-using System;
-using System.Linq; // or your preferred JSON library
 
 public class WebSocketClient : MonoBehaviour
 {
     WebSocket websocket;
-    public string serverUrl = "ws://192.168.8.199:8082/heartrate2?name=SM-L320"; 
 
+    public string serverUrl = "ws://192.168.8.176:8082/heartrate2";
     public string Status = "unknown";
+    public int LatestHeartRate = 0;
 
     public Action<int> OnHeartRateUpdate;
 
-    [System.Serializable]
+    [Serializable]
     public class Message
     {
-        // Define properties matching your server's message format
-        public string from;
         public DataMessage data;
     }
 
-    [System.Serializable]
+    [Serializable]
     public class DataMessage
     {
         public int[] hr;
         public string type;
-        public int[] status;
-
-        public string[] timestamp;
     }
-
-
-    [System.Serializable]
-    public class DataMessageValues {
-        public int HEART_RATE;
-        public string STATUS;
-        public int Level;
-    }
-
-    public DataMessage dataMessage;
 
     async void Start()
     {
-        _log("Opening connection to " + serverUrl);
+        Debug.Log("Connecting to " + serverUrl);
         websocket = new WebSocket(serverUrl);
 
         websocket.OnOpen += () => {
-            _log("Connection open!");
+            Debug.Log("Connected!");
             Status = "connected";
         };
+
         websocket.OnError += (e) => {
-            _logError("Error! " + e);
+            Debug.LogError("WebSocket error: " + e);
             Status = "error";
         };
-        
+
         websocket.OnClose += (e) => {
-            _log("Connection closed!");
+            Debug.Log("Connection closed");
             Status = "closed";
         };
-        
-        websocket.OnMessage += (bytes) =>
-        {      
-            // _log("OnMessage!");
-            // _log(bytes);
 
-            // getting the message as a string
-            var messageString = System.Text.Encoding.UTF8.GetString(bytes);
-            _log("OnMessage! " + messageString);
-            
-            // Parse JSON
+        websocket.OnMessage += (bytes) =>
+        {
+            string json = System.Text.Encoding.UTF8.GetString(bytes);
+            Debug.Log("Received: " + json);
+
             try
             {
-                var message = JsonConvert.DeserializeObject<Message>(messageString);
+                Message msg = JsonConvert.DeserializeObject<Message>(json);
 
-                if (message.data.type == "heartrate2")
+                if (msg?.data?.type == "heartrate2" && msg.data.hr.Length > 0)
                 {
-                    this.dataMessage = message.data;
-
-                    OnHeartRateUpdate?.Invoke(message.data.hr.FirstOrDefault());
+                    LatestHeartRate = msg.data.hr[0];
+                    OnHeartRateUpdate?.Invoke(LatestHeartRate);
                 }
             }
-            catch (JsonException e)
+            catch (Exception e)
             {
-                _logError("JSON parsing error: " + e.Message);
+                Debug.LogError("Bad JSON: " + e.Message);
             }
         };
 
         await websocket.Connect();
     }
-    private async void OnApplicationQuit()
-    {
-        await websocket.Close();
-    }
 
-    private async void Update()
+    void Update()
     {
 #if !UNITY_WEBGL || UNITY_EDITOR
-        websocket.DispatchMessageQueue();
+        websocket?.DispatchMessageQueue();
 #endif
     }
 
-    private void _log(string message) 
+    async void OnApplicationQuit()
     {
-        Debug.Log($"WebSocketClient| {message}");
+        if (websocket != null)
+            await websocket.Close();
     }
-
-    private void _logError(string message) 
-    {
-        Debug.LogError($"WebSocketClient| {message}");
-    }
-
 }
