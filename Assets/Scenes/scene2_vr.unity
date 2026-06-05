@@ -360,7 +360,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5273009dab69f4b388f5317fe1cbc385, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  serverUrl: ws://192.168.8.199:8082/heartrate2?name=SM-L320
+  serverUrl: wss://a78b-163-143-51-250.ngrok-free.app/heartrate2?name=SM-L320
   Status: unknown
   LatestHeartRate: 0
 --- !u!4 &492443271
@@ -735,7 +735,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6598815579406187037, guid: 18ddb545287c546e19cc77dc9fbb2189, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
